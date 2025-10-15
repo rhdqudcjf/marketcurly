@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>마켓컬리 클론</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: "Noto Sans KR", sans-serif; background:#fff; color:#333; overflow-x:hidden; }
+
+    /* ---------- Header ---------- */
+    header { width:100%; background:#fff; border-bottom:1px solid #e8e8e8; position:sticky; top:0; z-index:50; }
+    .header-top { max-width:1200px; margin:0 auto; display:flex; justify-content:flex-end; gap:12px; padding:8px 16px; font-size:13px; color:#555; }
+    .header-middle { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:18px 16px; }
+    .logo img { width:180px; display:block; }
+    .menu { display:flex; gap:20px; font-weight:500; color:#888; }
+    .menu .active { color:#5f0080; }
+    .search { display:flex; align-items:center; border:2px solid #5f0080; border-radius:4px; overflow:hidden; width:350px; height:38px; }
+    .search input { border:none; padding:0 10px; outline:none; flex:1; font-size:14px; }
+    .search button { width:40px; height:100%; border:none; background:#5f0080; color:#fff; cursor:pointer; }
+    .icons { display:flex; gap:14px; color:#5f0080; font-size:20px; align-items:center; }
+
+    .header-bottom { max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-top:1px solid #eee; font-weight:500; font-size:15px; }
+    .header-bottom .center { display:flex; gap:20px; }
+    .delivery-btn { background:#fff; border:1px solid #fff; color:#5f0080; border-radius:20px; padding:6px 16px; cursor:pointer; }
+
+    /* ---------- Slider ---------- */
+    .slider { width:100%; height:370px; overflow:hidden; background:#f4f0ff; }
+    .slider-track { display:flex; transition:transform 1s ease-in-out; will-change: transform; }
+    .slider-track img { flex:0 0 100%; width:100%; height:370px; object-fit:cover; display:block; }
+
+    /* ---------- Deal section ---------- */
+    .deal-section { max-width:1200px; margin:80px auto; text-align:center; }
+    .deal-section h2 { font-size:24px; font-weight:600; margin-bottom:10px; }
+    .deal-section p { color:#777; margin-bottom:40px; }
+    .product-track { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+    .product { width:260px; border:1px solid #eee; border-radius:12px; overflow:hidden; background:#fff; transition:transform .25s; }
+    .product:hover { transform:translateY(-6px); }
+    .product img { width:100%; height:260px; object-fit:cover; display:block; }
+    .product-info { padding:15px; text-align:center; }
+    .product-info h3 { font-size:15px; margin-bottom:6px; }
+    .product-info .price { font-weight:600; color:#e60023; margin-bottom:10px; }
+    .add-cart-btn { width:100%; padding:8px 0; border:1px solid #ddd; border-radius:6px; background:#fff; cursor:pointer; transition:all .2s; }
+    .add-cart-btn:hover { background:#5f0080; color:#fff; }
+
+    /* ---------- Ranking section ---------- */
+    .ranking-section { max-width:1400px; margin:100px auto; text-align:center; padding:0 16px; }
+    .ranking-section h2 { font-size:28px; font-weight:700; color:#333; margin-bottom:8px; display:flex; justify-content:center; align-items:center; gap:12px; }
+    .ranking-section p { color:#777; margin-bottom:36px; }
+    .ranking-list { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; }
+    .ranking-item { width:240px; background:#fff; border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,0.06); overflow:hidden; transition:transform .2s; text-align:left; }
+    .ranking-item:hover { transform:translateY(-6px); }
+    .ranking-item img { width:100%; height:260px; object-fit:cover; display:block; border-radius:16px 16px 0 0; }
+    .ranking-body { padding:14px; }
+    .rank-row { display:flex; align-items:center; gap:12px; padding-bottom:8px; }
+    .rank-num { background:#fff; color:#111; font-weight:700; font-size:20px; width:36px; text-align:center; border-radius:6px; }
+    .badge { background:#6b1ea0; color:#fff; padding:6px 8px; font-size:13px; border-radius:18px; margin-left:auto; display:inline-block; }
+    .ranking-item h3 { font-size:14px; margin:8px 0; color:#333; height:44px; overflow:hidden; }
+    .ranking-item .price { display:block; font-weight:700; color:#333; margin-top:6px; }
+    .ranking-item .price .pct { color:#ff4c00; margin-right:8px; font-weight:700; }
+    .ranking-item .cart { margin-top:12px; width:100%; padding:10px 12px; border:1px solid #eee; background:#fff; border-radius:8px; text-align:center; cursor:pointer; }
+
+    /* ---------- Footer ---------- */
+    footer { background:#f9f9f9; padding:50px 0; border-top:1px solid #e6e6e6; color:#555; font-size:14px; }
+    .footer-inner { max-width:1200px; margin:0 auto; display:flex; gap:30px; justify-content:space-between; flex-wrap:wrap; padding:0 16px; }
+    .footer-col { flex:1; min-width:220px; }
+    .footer-col h4 { font-size:16px; margin-bottom:8px; color:#333; }
+    .footer-col p, .footer-col li { margin-bottom:6px; color:#666; }
+    .footer-bottom { max-width:1200px; margin:20px auto 0; text-align:center; color:#999; font-size:13px; padding:12px 16px; }
+    a { color:inherit; text-decoration:none; }
+  </style>
+</head>
+<body>
+
+  <!-- header -->
+  <header>
+    <div class="header-top">
+      <span>회원가입</span> | <span>로그인</span> | <span>고객센터</span>
+    </div>
+
+    <div class="header-middle">
+      <div class="logo"><img src="https://res.kurly.com/images/marketkurly/logo/logo_x2.png" alt="컬리 로고"></div>
+
+      <div class="menu">
+        <span class="active">마켓컬리</span>
+        <span>뷰티컬리</span>
+      </div>
+
+      <div class="search">
+        <input type="text" placeholder="검색어를 입력해주세요">
+        <button aria-label="검색">🔍</button>
+      </div>
+
+      <div class="icons">
+        <span title="지역">📍</span>
+        <span title="찜">🤍</span>
+        <span title="장바구니">🛒</span>
+      </div>
+    </div>
+
+    <div class="header-bottom">
+      <div class="left"><span>☰ 카테고리</span></div>
+      <div class="center">
+        <span>신상품</span>
+        <span>베스트</span>
+        <span>알뜰쇼핑</span>
+        <span>특가/혜택</span>
+      </div>
+      <div class="right"><button class="delivery-btn">샛별·하루 배송안내</button></div>
+    </div>
+  </header>
+
+  <!-- slider -->
+  <section class="slider" aria-label="메인 슬라이더">
+    <div class="slider-track" id="slider-track">
+      <img src="https://product-image.kurly.com/hdims/resize/%3E1900x%3E370/quality/85/src/banner/main/pc/img/10af2703-95de-45ec-9b2e-a1da4e42b0e3.png" alt="배너1">
+      <img src="https://product-image.kurly.com/hdims/resize/%3E1900x%3E370/quality/85/src/banner/main/pc/img/1c68ac3a-7030-468e-aa74-56e7236c3f20.png" alt="배너2">
+    </div>
+  </section>
+
+  <!-- deal -->
+  <section class="deal-section" aria-label="특가 섹션">
+    <h2>🔥 특가일 때 구매하세요!</h2>
+    <p>단 7일간만 이 가격, 최대 66% 할인 중!</p>
+
+    <div class="product-track" aria-hidden="false">
+      <div class="product">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/c4d41015-d188-4c68-b3e9-36968bf2110a.jpeg" alt="갈비탕">
+        <div class="product-info">
+          <h3>[사미헌] 갈비탕</h3>
+          <div class="price">11,700원</div>
+          <button class="add-cart-btn">🛒 담기</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/23a32590-9613-4fe4-b563-f2d5d9a59b25.jpg" alt="훈제오리">
+        <div class="product-info">
+          <h3>[KF365] 훈제오리 300g~</h3>
+          <div class="price">6,465원</div>
+          <button class="add-cart-btn">🛒 담기</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/0bdb4032-9df4-4037-8a25-a96a2ceec3d8.jpg" alt="새우살">
+        <div class="product-info">
+          <h3>[Sea to Table] 생새우살 200g</h3>
+          <div class="price">6,300원</div>
+          <button class="add-cart-btn">🛒 담기</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/14eca172-5349-4870-b7cb-fb93f470f432.jpg" alt="사과">
+        <div class="product-info">
+          <h3>고랭지 햇사과 1.3kg</h3>
+          <div class="price">19,000원</div>
+          <button class="add-cart-btn">🛒 담기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ranking -->
+  <section class="ranking-section" aria-label="실시간 인기 랭킹">
+    <h2>🏆 실시간 인기 랭킹 🏆</h2>
+    <p>가장 인기있는 상품만 모아보세요!</p>
+
+    <div class="ranking-list">
+      <div class="ranking-item">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/8f07cafa-4640-47bf-a859-55711ea29713.jpeg" alt="[자연실록] 닭다리살">
+        <div class="ranking-body">
+          <div class="rank-row"><div class="rank-num">1</div><div class="badge">원더핫딜</div></div>
+          <h3>[자연실록] 무항생제 닭다리살 (정육) 500g</h3>
+          <div class="price"><span class="pct">20%</span>8,392원~</div>
+          <button class="cart">🛒 담기</button>
+        </div>
+      </div>
+
+      <div class="ranking-item">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/d7074a6a-48de-49bd-81c6-c8f178b7f7f1.jpg" alt="[비비고] 생선구이">
+        <div class="ranking-body">
+          <div class="rank-row"><div class="rank-num">2</div></div>
+          <h3>[비비고] 순살 생선구이 4종 (택1)</h3>
+          <div class="price"><span class="pct">9%</span>4,980원~</div>
+          <button class="cart">🛒 담기</button>
+        </div>
+      </div>
+
+      <div class="ranking-item">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/8ac2fba2-1973-485d-b6cb-e5804f9eb1b4.jpg" alt="[제일맛계컬리] 만두">
+        <div class="ranking-body">
+          <div class="rank-row"><div class="rank-num">3</div></div>
+          <h3>[제일맛계컬리] 육즙+왕교자 만두 1.01kg</h3>
+          <div class="price"><span class="pct">18%</span>8,183원~</div>
+          <button class="cart">🛒 담기</button>
+        </div>
+      </div>
+
+      <div class="ranking-item">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/4bdb1cc6-59a4-46c9-97de-5156e7bc9377.jpg" alt="[홍익궁중전통] 육개장">
+        <div class="ranking-body">
+          <div class="rank-row"><div class="rank-num">4</div></div>
+          <h3>[홍익궁중전통] 육개장 (2인분)</h3>
+          <div class="price"><span class="pct">20%</span>8,640원</div>
+          <button class="cart">🛒 담기</button>
+        </div>
+      </div>
+
+      <!-- 5번 항목: 요청하신 전골 이미지 적용 -->
+      <div class="ranking-item">
+        <img src="https://product-image.kurly.com/hdims/resize/%5E%3E360x%3E468/cropcenter/360x468/quality/85/src/product/image/1e143634-65e2-40e9-bbc8-8580f1b0e084.jpg" alt="[사리원] 소불고기 전골">
+        <div class="ranking-body">
+          <div class="rank-row"><div class="rank-num">5</div><div class="badge">원더핫딜</div></div>
+          <h3>[사리원] 소불고기 전골</h3>
+          <div class="price"><span class="pct">25%</span>11,925원~</div>
+          <button class="cart">🛒 담기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- footer -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>고객행복센터</h4>
+        <p>전화: 1644-1107</p>
+        <p>운영시간: 연중무휴 07:00 - 19:00</p>
+        <p>카카오톡 상담 / 1:1 문의</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>이용 안내</h4>
+        <ul>
+          <li><a href="#">공지사항</a></li>
+          <li><a href="#">자주 묻는 질문</a></li>
+          <li><a href="#">배송/반품 안내</a></li>
+          <li><a href="#">결제/할인 안내</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>회사 정보</h4>
+        <p>법인명: (주) 컬리</p>
+        <p>사업자등록번호: 261-81-23567</p>
+        <p>주소: 서울특별시 강남구 테헤란로 133</p>
+        <p>개인정보관리책임자: 이원준</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>SNS</h4>
+        <p><a href="#" target="_blank">인스타그램</a></p>
+        <p><a href="#" target="_blank">유튜브</a></p>
+        <p><a href="#" target="_blank">블로그</a></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">ⓒ 2025 Market Kurly Clone. 학습/샘플용 페이지입니다.</div>
+  </footer>
+
+  <script>
+    // 슬라이더 - 너비 설정 & 무한 루프(간단하고 안정적으로)
+    (function(){
+      const track = document.getElementById('slider-track');
+      if(!track) return;
+      const imgs = Array.from(track.querySelectorAll('img'));
+      // duplicate slides to allow smooth looping
+      imgs.forEach(img => {
+        const clone = img.cloneNode(true);
+        track.appendChild(clone);
+      });
+
+      const slidesCount = track.children.length; // original*2
+      // set each slide to 100% width via CSS flex-basis
+      Array.from(track.children).forEach(slide => slide.style.flex = '0 0 100%');
+      // index & move
+      let index = 0;
+      const move = () => {
+        index++;
+        track.style.transition = 'transform 1s ease-in-out';
+        track.style.transform = `translateX(-${index * 100}%)`;
+        // when reach cloned first (i.e. index === original length), jump back
+        const originalCount = imgs.length;
+        if(index === originalCount){
+          setTimeout(()=> {
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0)';
+            index = 0;
+          }, 1000); // same duration as transition
+        }
+      };
+      // start
+      setInterval(move, 4000);
+    })();
+  </script>
+</body>
+</html>
